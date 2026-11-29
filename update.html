@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mise à jour — Tâches & Relances</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#020617; color:#e2e8f0; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:20px; }
+  div { max-width:420px; text-align:center; }
+  h1 { font-size:20px; margin-bottom:8px; }
+  p { font-size:14px; color:#94a3b8; line-height:1.5; }
+  a { display:none; margin-top:14px; color:#38bdf8; font-size:15px; }
+</style>
+</head>
+<body>
+<div>
+  <h1>🔄 Récupération de la mise à jour…</h1>
+  <p id="s">Nettoyage de l'ancienne version en cache, une seconde…</p>
+  <a id="l" href="./">Ouvrir l'app →</a>
+</div>
+<script>
+(function () {
+  var done = 0;
+  function fin() {
+    document.getElementById("s").textContent = "C'est fait — ouverture de l'app…";
+    setTimeout(function () { location.replace("./"); }, 300);
+  }
+  function step() { done++; if (done >= 2) fin(); }
+  // 1) retirer les service workers bloqués
+  try {
+    navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.map(function (r) { return r.unregister(); }));
+    }).then(step).catch(step);
+  } catch (e) { step(); }
+  // 2) vider les caches d'assets (les DONNÉES de l'app sont dans localStorage : intactes)
+  try {
+    if (window.caches && caches.keys) {
+      caches.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+      }).then(step).catch(step);
+    } else { step(); }
+  } catch (e) { step(); }
+  // filet de sécurité : lien manuel si le téléphone traîne
+  setTimeout(function () {
+    document.getElementById("l").style.display = "inline-block";
+    document.getElementById("s").textContent = "Presque fini — touche le lien ci-dessous si rien ne se passe.";
+  }, 8000);
+})();
+</script>
+</body>
+</html>
