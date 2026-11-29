@@ -1,5 +1,10 @@
 # CHANGELOG — Tâches & Relances
 
+## v19.2 (2026-11-29) — « Import des clés en un collage »
+- **✨ Remplir tout automatiquement** : coller les 4 clés Google (Client ID, Secret, jeton agenda, jeton drive) **d'un seul coup** dans la nouvelle zone de collage (présente sur la carte 🔌 agenda ET sur la carte ☁️ Drive) — l'app les répartit toute seule dans les 6 champs et configure même la carte qui n'est pas affichée. Fini le ping-pong entre apps qui effaçait les champs un par un sur mobile.
+- Ordre des jetons dans le bloc collé : 1ᵉʳ = agenda, 2ᵉ = drive. Un bloc incomplet est refusé avec un message clair, sans rien changer.
+- Harnais **342 tests, 0 échec** (325 v19.1 + 17 v19.2 — vrais jetons de format long testés sans troncature). Format de données inchangé (`version 19 ≥ 16`, pas de rotation Drive).
+
 ## v19.1 (2026-11-08) — « Listes »
 - **⭐ Épinglage + ⇅ ordre manuel des listes** : une liste importante se colle en haut de l'onglet d'un tap (⭐/📌), et le mode ⇅ réordonne les listes racines à la main. `pinned` et `order` sont suivis par `normalizeListIn` → la fusion Drive multi-appareils les conserve ; les deux listes touchées bumpent leur `updatedAt`.
 - **🔗 Date de l'événement lié sur la carte** : une liste liée à un événement agenda affiche sa date (jj/mm/aaaa) directement dans l'onglet, plus besoin de l'ouvrir.
