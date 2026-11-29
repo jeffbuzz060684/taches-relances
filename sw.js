@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'taches-relances-v19.2';
+const CACHE = 'taches-relances-v19.2.1';
 const ASSETS = [
   './',
   './index.html',
