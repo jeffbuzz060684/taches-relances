@@ -680,7 +680,7 @@ html.light .blabel { fill:#64748b; } html.light .bval { fill:#334155; }
 
 // ===== Tâches & Relances — v17 (demande Jade : « 1, 2, 3 sans oublier toutes les synchros et modifications dans les 2 sens ») : relances Google Calendar pilotées depuis l'app (poussées ET tirées, PATCH couleur+relances SEULES pour les importées), PATCH au lieu de PUT (lieu/invités/description/relances réglés dans Google ne sont plus écrasés au push des liées), DELETE 404/410 = succès, timeout 20 s sur TOUS les fetch agenda, synchro auto 2 min + toast ⚡ quand elle change quelque chose, la note suit la description Google dans les 2 sens =====
 // ===== Tâches & Relances — v19.1 « Listes » : ⭐ épingler + ⇅ réordonner les listes (l'ordre et l'épingle voyagent sur Drive), 🔗 date de l'événement lié visible sur la carte, filtres Tout/En cours/Modèles/Finies, 🧮 récap des quantités restantes (détail + vue « Ce qui manque » consolidée toutes listes, imprimable), ➡️ déplacer un élément vers une autre liste. Base v19 : calendrier, stats, impression, recherche étendue, timeout Drive. =====
-var APP_VERSION = "v19.1";
+var APP_VERSION = "v19.2";
 var KEY = "taches-relances-v2";
 var TABS = ["tasks", "lists", "done"];
 var CATS = ["urgent", "week", "later", "done"];
@@ -2514,6 +2514,29 @@ function saveAgendaCfg() {
   return true;
 }
 
+// ---------- v19.2 : import des 4 clés en UN SEUL collage (fini le ping-pong app↔chat qui efface les champs un par un) ----------
+function importCfgPaste() {
+  var el = document.getElementById("cfgPaste");
+  var txt = (el && el.value) || "";
+  var cid = (txt.match(/[\w.-]+\.apps\.googleusercontent\.com/) || [""])[0];
+  var sec = (txt.match(/GOCSPX-[\w-]+/) || [""])[0];
+  var toks = txt.match(/1\/\/[A-Za-z0-9_-]+/g) || [];
+  if (!cid || !sec || toks.length < 2) {
+    showToast("⚠️ Bloc incomplet — il faut le Client ID, le Secret et les 2 jetons (agenda + drive)");
+    return;
+  }
+  function put(id, v) { var f = document.getElementById(id); if (f) f.value = v; }
+  put("aCid", cid); put("aSecret", sec); put("aRefresh", toks[0]); // 1er jeton = agenda (généré en premier)
+  put("dCid", cid); put("dSecret", sec); put("dRefresh", toks[1]); // 2e jeton = drive
+  // les champs de l'autre carte ne sont pas dans cette vue : on configure quand même, l'autre carte suivra
+  var c = state.cfg || (state.cfg = {});
+  c.cid = cid; c.csec = sec; c.refresh = toks[0];
+  c.dCid = cid; c.dSecret = sec; c.dRefresh = toks[1];
+  save();
+  if (el) el.value = "";
+  showToast("✅ 4 clés réparties : agenda + Drive configurés — 💾 Enregistrer et tester pour vérifier");
+}
+
 // ---------- Configuration Drive (sauvegarde taffbmpm) ----------
 function driveCfgOk() {
   var cfg = state.cfg || {};
@@ -3151,6 +3174,8 @@ function renderBackupCard() {
   var h = '<div class="lbl">☁️ Sauvegarde' + (on ? ' <span style="color:#64748b;font-weight:400">· auto ' + (autoB ? "✅" : "⏸️") + '</span>' : '') + '</div>' + status;
   if (!on) {
     h += '<div class="hint">Sauvegarde tes tâches et listes dans le dossier <b>' + esc(DRIVE_DEFAULT_FOLDER) + '</b> de ton Drive — puis c\'est automatique (30 s après chaque changement) et ça fusionne les appareils. Réutilise le Refresh Token de l\'app Patrimoine (scope <code>drive.file</code>).</div>'
+      + '<textarea id="cfgPaste" placeholder="✨ Colle ici les 4 clés d\'un seul coup — l\'app répartit tout (agenda + Drive)" style="width:100%;min-height:64px;background:#020617;border:1px solid #334155;color:#e2e8f0;border-radius:10px;padding:10px;font-size:13px;font-family:inherit;resize:vertical;margin-bottom:8px"></textarea>'
+      + '<div class="btns"><button onclick="importCfgPaste()">✨ Remplir tout automatiquement</button></div>'
       + '<input id="dCid" placeholder="Client ID Google">'
       + '<input id="dSecret" placeholder="Client Secret (optionnel)" type="password">'
       + '<input id="dRefresh" placeholder="Refresh Token (drive.file — même que Patrimoine)" type="password">'
@@ -3359,6 +3384,8 @@ function renderAgenda() {
       + 'avec le scope :<br><code>https://www.googleapis.com/auth/calendar</code><br>'
       + '(la même marche à suivre que la sauvegarde Drive de l\'app Patrimoine, avec ce scope-là — '
       + 'il couvre lecture ET écriture).</div>'
+      + '<textarea id="cfgPaste" placeholder="✨ Colle ici les 4 clés d\'un seul coup (Client ID, Secret, jeton agenda, jeton drive) — l\'app répartit tout toute seule" style="width:100%;min-height:64px;background:#020617;border:1px solid #334155;color:#e2e8f0;border-radius:10px;padding:10px;font-size:13px;font-family:inherit;resize:vertical"></textarea>'
+      + '<div class="ag-actions"><button onclick="importCfgPaste()">✨ Remplir tout automatiquement</button></div>'
       + '<input id="aCid" placeholder="Client ID Google">'
       + '<input id="aSecret" placeholder="Client Secret (optionnel pour certains clients)" type="password">'
       + '<input id="aRefresh" placeholder="Refresh Token (OAuth Playground)" type="password">'
