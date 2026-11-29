@@ -1,5 +1,10 @@
 # CHANGELOG — Tâches & Relances
 
+## v19.2.1 (2026-11-29) — « Correctif : chaque carte a sa zone de collage »
+- **Bug v19.2 corrigé** : les deux zones de collage (onglet Agenda et carte ☁️ Drive) portaient le **même id** `cfgPaste` — or les deux cartes restent dans le DOM (l'une cachée). Le bouton « ✨ Remplir tout automatiquement » lisait toujours la **première** zone du DOM, celle de la carte cachée (vide) → « ⚠️ Bloc incomplet » à chaque tentative sur l'onglet Agenda. C'est ce qui bloquait Jade sur son téléphone.
+- Chaque carte passe maintenant **sa** zone en argument : `importCfgPaste('aCfgPaste')` (agenda) / `importCfgPaste('dCfgPaste')` (Drive) — ids uniques, plus d'ambiguïté.
+- Harnais renforcé : **349 tests, 0 échec** (Section 22 étendue : unicité des ids vérifiée dans le source, la zone Drive est maintenant réellement testée — le doublon d'id était invisible pour les stubs du harnais).
+
 ## v19.2 (2026-11-29) — « Import des clés en un collage »
 - **✨ Remplir tout automatiquement** : coller les 4 clés Google (Client ID, Secret, jeton agenda, jeton drive) **d'un seul coup** dans la nouvelle zone de collage (présente sur la carte 🔌 agenda ET sur la carte ☁️ Drive) — l'app les répartit toute seule dans les 6 champs et configure même la carte qui n'est pas affichée. Fini le ping-pong entre apps qui effaçait les champs un par un sur mobile.
 - Ordre des jetons dans le bloc collé : 1ᵉʳ = agenda, 2ᵉ = drive. Un bloc incomplet est refusé avec un message clair, sans rien changer.

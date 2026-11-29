@@ -105,10 +105,10 @@ function cleanState163() { // isolation entre sections
 
 async function main() {
   // ===== Section 0 : versions et sources =====
-  eq(APP_VERSION, 'v19.2', 'APP_VERSION v19.2');
+  eq(APP_VERSION, 'v19.2.1', 'APP_VERSION v19.2.1');
   ok(exportData().version === 19, 'exportData version 19 (>= 16 : pas de rotation Drive, format inchangé)');
-  has(html, 'var APP_VERSION = "v19.2"', 'source : APP_VERSION v19.2');
-  has(swSrc, "const CACHE = 'taches-relances-v19.2'", 'sw : cache renomme v19.2 (exact)');
+  has(html, 'var APP_VERSION = "v19.2.1"', 'source : APP_VERSION v19.2.1');
+  has(swSrc, "const CACHE = 'taches-relances-v19.2.1'", 'sw : cache renomme v19.2.1 (exact)');
   has(html, 'checkNewVer188', 'v18.8 : verif INDEPENDANTE du SW — l app lit sw.js et compare la version, rechargement si plus recent');
   has(html, "cache: 'no-store'", 'v18.8 : lecture reseau sans cache HTTP (evite le CDN qui sert une vieille copie)');
   has(html, 'r.update()', 'v18.6 : mise a jour ACTIVE — l app demande les nouveautes (retour premier plan + toutes les 2 min)');
@@ -925,36 +925,48 @@ async function main() {
   ok(moveItemToList('d191a', 'di1', 'd191a') === false, 'move direct : déplacer vers soi-même refusé');
   currentListId = null;
 
-  // ===== Section 22 : v19.2 — import des 4 clés en UN seul collage (fini le ping-pong qui efface les champs) =====
+  // ===== Section 22 : v19.2/19.2.1 — import des 4 clés en UN seul collage (fini le ping-pong qui efface les champs) =====
   has(html, 'function importCfgPaste', 'v19.2 : fonction d import des clés en un collage');
-  has(html, 'id="cfgPaste"', 'v19.2 : zone de collage présente (carte agenda ET carte drive)');
-  ok((html.match(/id="cfgPaste"/g) || []).length === 2, 'v19.2 : la zone de collage est sur les DEUX cartes');
-  has(html, 'importCfgPaste()', 'v19.2 : bouton ✨ Remplir tout automatiquement');
+  has(html, 'id="aCfgPaste"', 'v19.2.1 : zone de collage agenda (id unique aCfgPaste)');
+  has(html, 'id="dCfgPaste"', 'v19.2.1 : zone de collage drive (id unique dCfgPaste)');
+  ok((html.match(/id="cfgPaste"/g) || []).length === 0, 'v19.2.1 : plus AUCUN id cfgPaste en doublon — le doublon faisait lire la zone de la carte CACHEE (vide) -> Bloc incomplet');
+  ok((html.match(/id="aCfgPaste"/g) || []).length === 1, 'v19.2.1 : aCfgPaste apparait exactement 1 fois');
+  ok((html.match(/id="dCfgPaste"/g) || []).length === 1, 'v19.2.1 : dCfgPaste apparait exactement 1 fois');
+  has(html, "importCfgPaste(\\'aCfgPaste\\')", 'v19.2.1 : bouton agenda passe SA zone en argument');
+  has(html, "importCfgPaste(\\'dCfgPaste\\')", 'v19.2.1 : bouton drive passe SA zone en argument');
   ok(typeof importCfgPaste === "function", 'importCfgPaste exécutable');
   // champs présents en stub
-  ['cfgPaste','aCid','aSecret','aRefresh','dCid','dSecret','dRefresh'].forEach(function (id) { document.getElementById(id); });
+  ['aCfgPaste','dCfgPaste','aCid','aSecret','aRefresh','dCid','dSecret','dRefresh'].forEach(function (id) { document.getElementById(id); });
   cleanState163();
-  els['cfgPaste'].value = "Client ID : 1234-test.apps.googleusercontent.com\nSecret : GOCSPX-abcdef123\nAGENDA : 1//04aaaTokenAgendaAA\ndrive : 1//04bbbTokenDriveBB";
-  importCfgPaste();
+  els['aCfgPaste'].value = "Client ID : 1234-test.apps.googleusercontent.com\nSecret : GOCSPX-abcdef123\nAGENDA : 1//04aaaTokenAgendaAA\ndrive : 1//04bbbTokenDriveBB";
+  importCfgPaste('aCfgPaste');
   eq(els['aCid'].value, '1234-test.apps.googleusercontent.com', 'import : Client ID extrait du bloc');
   eq(els['aSecret'].value, 'GOCSPX-abcdef123', 'import : Secret extrait');
   eq(els['aRefresh'].value, '1//04aaaTokenAgendaAA', 'import : 1er jeton → agenda');
   eq(els['dRefresh'].value, '1//04bbbTokenDriveBB', 'import : 2e jeton → drive');
   ok(state.cfg && state.cfg.cid === '1234-test.apps.googleusercontent.com', 'import : agenda configuré dans state.cfg');
   ok(state.cfg && state.cfg.dCid === '1234-test.apps.googleusercontent.com' && state.cfg.dRefresh === '1//04bbbTokenDriveBB', 'import : Drive configuré même si sa carte nest pas affichée');
-  ok(String(els['cfgPaste'].value) === '', 'import : la zone de collage est vidée après usage');
+  ok(String(els['aCfgPaste'].value) === '', 'import : la zone de collage est vidée après usage');
   has(toast().textContent, '4 clés réparties', 'import : toast de confirmation');
   // bloc incomplet → refus clair, rien changé
-  els['cfgPaste'].value = "nimporte quoi sans clés";
+  els['aCfgPaste'].value = "nimporte quoi sans clés";
   state.cfg = null;
-  importCfgPaste();
+  importCfgPaste('aCfgPaste');
   has(toast().textContent, 'Bloc incomplet', 'import : bloc incomplet = toast explicite');
   ok(!state.cfg, 'import : aucun changement sur bloc incomplet');
-  // les jetons réels de Jade (format long Google) passent bien la regex
-  els['cfgPaste'].value = "123456789012-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.apps.googleusercontent.com\nGOCSPX-cccccccccccccccccccccccccccc\n1//04AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n1//04BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
-  importCfgPaste();
-  eq(els['aRefresh'].value, '1//04AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'import : jeton factice agenda (format long) extrait sans troncature');
-  eq(els['dRefresh'].value, '1//04BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB', 'import : jeton factice drive extrait sans troncature');
+  // les jetons au format long Google passent bien la regex (jetons factices)
+  var _fakeAg = '1//04' + 'A'.repeat(98); var _fakeDr = '1//04' + 'B'.repeat(98);
+  els['aCfgPaste'].value = "123456789012-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.apps.googleusercontent.com\nGOCSPX-cccccccccccccccccccccccccccc\n" + _fakeAg + "\n" + _fakeDr;
+  importCfgPaste('aCfgPaste');
+  eq(els['aRefresh'].value, _fakeAg, 'import : jeton factice agenda (format long) extrait sans troncature');
+  eq(els['dRefresh'].value, _fakeDr, 'import : jeton factice drive extrait sans troncature');
+  // v19.2.1 : LA ZONE DRIVE fonctionne aussi (le bug v19.2 : elle n était jamais lue)
+  state.cfg = null;
+  els['dCfgPaste'].value = "1234-test.apps.googleusercontent.com\nGOCSPX-abcdef123\n1//04aaaTokenAgendaAA\n1//04bbbTokenDriveBB";
+  importCfgPaste('dCfgPaste');
+  eq(els['dCid'].value, '1234-test.apps.googleusercontent.com', 'import drive : Client ID extrait de la zone drive');
+  ok(state.cfg && state.cfg.refresh === '1//04aaaTokenAgendaAA' && state.cfg.dRefresh === '1//04bbbTokenDriveBB', 'import drive : agenda ET drive configurés dans state.cfg');
+  ok(String(els['dCfgPaste'].value) === '', 'import drive : zone drive vidée après usage');
 
   // ===== Menage =====
   clearTimeout(driveTimer);

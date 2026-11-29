@@ -16,6 +16,7 @@ PWA installable (ajout à l'écran d'accueil) de gestion de tâches et de relanc
 - **Google Agenda, synchro bidirectionnelle totale** : import auto ou manuel des événements ; toute modification (titre, date, horaires, type 🔴/🔵, note, relance, lieu) se synchronise dans les DEUX sens ; supprimer une tâche supprime son événement Google (immédiat, annulable 5 s) ; supprimer l'événement dans Google retire la tâche — jamais sans preuve (404/410/`cancelled` relus chez Google).
 - **Google Drive, fusion multi-appareils** : sauvegarde auto (30 s de debounce) dans le dossier `taffbmpm`, fusion additive avec `updatedAt` et pierres tombales (une suppression sur un appareil se propage, ne ressuscite pas).
 - **✨ Import des clés Google en un seul collage (v19.2)** : la zone « ✨ Colle ici les 4 clés » sur les cartes 🔌/☁️ répartit automatiquement Client ID, Secret et les 2 jetons (agenda puis drive) dans tous les champs — même dans ceux de la carte non affichée.
+- **🔧 Correctif v19.2.1** : chaque carte (🔌 agenda et ☁️ Drive) a sa propre zone de collage (`aCfgPaste`/`dCfgPaste`) — le bouton lit la zone visible, plus jamais celle de la carte cachée.
 - **Hors-ligne complet** (service worker) : files de reprise pour toutes les écritures agenda, reconnexion auto, badge d'icône, thème clair/sombre.
 
 ## Architecture
